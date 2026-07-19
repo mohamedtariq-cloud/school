@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Public school</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins,sans-serif;
+}
+
+body{
+    background:#f4f7fc;
+}
+
+header{
+    background:#1e3c72;
+    color:white;
+    padding:15px 8%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+    margin-left:20px;
+    transition:.3s;
+}
+
+nav a:hover{
+    color:#ffd54f;
+}
+
+.hero{
+    background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),
+    url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80");
+    background-size:cover;
+    background-position:center;
+    color:white;
+    text-align:center;
+    padding:120px 20px;
+}
+
+.hero h1{
+    font-size:48px;
+}
+
+.hero p{
+    margin:20px 0;
+    font-size:18px;
+}
+
+.hero button{
+    padding:14px 30px;
+    border:none;
+    background:#ff9800;
+    color:white;
+    border-radius:30px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    margin-top:40px;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+}
+
+.card h2{
+    color:#1e3c72;
+}
+
+.card p{
+    font-size:30px;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+.section-title{
+    margin:40px 0 20px;
+    color:#1e3c72;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+table th{
+    background:#1e3c72;
+    color:white;
+    padding:15px;
+}
+
+table td{
+    padding:15px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+.notice{
+    background:white;
+    margin-top:30px;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.notice ul{
+    margin-top:15px;
+}
+
+.notice li{
+    margin:12px 0;
+}
+
+.progress{
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.bar{
+    background:#4caf50;
+    color:white;
+    padding:5px;
+    text-align:center;
+}
+
+.empty-row td{
+    color:#888;
+    font-style:italic;
+}
+
+footer{
+    margin-top:50px;
+    background:#1e3c72;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+@media(max-width:700px){
+
+header{
+flex-direction:column;
+}
+
+nav{
+margin-top:15px;
+}
+
+.hero h1{
+font-size:34px;
+}
+
+}
+</style>
+
+</head>
+<body>
+
+<header>
+
+<div class="logo">
+SchoolMS
+</div>
+
+<nav>
+<a href="{% url 'dashboard' %}">Home</a>
+<a href="/admin/core/student/">Students</a>
+<a href="/admin/core/teacher/">Teachers</a>
+<a href="/admin/core/classroom/">Classes</a>
+<a href="/admin/core/attendancerecord/">Attendance</a>
+<a href="#">Contact</a>
+</nav>
+
+</header>
+
+<section class="hero">
+
+<h1>Star Public school</h1>
+
+<p>Manage Students, Teachers, Attendance, Exams and Fees Easily</p>
+
+<button onclick="welcome()">Get Started</button>
+
+</section>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+<h2>Total Students</h2>
+<p>{{ total_students }}</p>
+</div>
+
+<div class="card">
+<h2>Teachers</h2>
+<p>{{ total_teachers }}</p>
+</div>
+
+<div class="card">
+<h2>Classes</h2>
+<p>{{ total_classes }}</p>
+</div>
+
+<div class="card">
+<h2>Attendance</h2>
+<p>{{ avg_attendance }}%</p>
+</div>
+
+</div>
+
+<h2 class="section-title">Student List</h2>
+
+<table>
+
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Class</th>
+<th>Attendance</th>
+</tr>
+
+{% for student in students %}
+<tr>
+<td>{{ student.student_id }}</td>
+<td>{{ student.name }}</td>
+<td>{{ student.classroom.name|default:"—" }}</td>
+<td>{{ student.attendance_percentage }}%</td>
+</tr>
+{% empty %}
+<tr class="empty-row">
+<td colspan="4">No students yet. Add some from the admin panel.</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<div class="notice">
+
+<h2>Attendance Progress</h2>
+
+<div class="progress">
+<div class="bar" style="width:{{ avg_attendance }}%">
+{{ avg_attendance }}%
+</div>
+</div>
+
+</div>
+
+<div class="notice">
+
+<h2>Latest Notices</h2>
+
+<ul>
+{% for notice in notices %}
+<li>{{ notice.icon }} {{ notice.message }}</li>
+{% empty %}
+<li>No notices right now.</li>
+{% endfor %}
+</ul>
+
+</div>
+
+</div>
+
+<footer>
+
+<p>© 2026 School Management System | All Rights Reserved</p>
+
+</footer>
+
+<script>
+
+function welcome(){
+alert("Welcome to School Management System!");
+}
+
+</script>
+
+</body>
+</html>
